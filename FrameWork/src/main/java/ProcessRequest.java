@@ -17,6 +17,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import annotation.API;
 import annotation.Auth;
+import util.ApplicationContext;
 import util.AuthChecker;
 import util.ControllerFactory;
 import util.MethodExecutor;
@@ -28,7 +29,11 @@ import util.UrlMethod;
 @MultipartConfig
 public class ProcessRequest extends HttpServlet {
 
-    private final Gson gson = new Gson();
+    private final Gson gson = new com.google.gson.GsonBuilder()
+            .registerTypeAdapter(java.time.LocalDate.class,
+                    (com.google.gson.JsonSerializer<java.time.LocalDate>)
+                            (date, type, ctx) -> new com.google.gson.JsonPrimitive(date.toString()))
+            .create();
     private HashMap<UrlMethod, Method> urlMap;
     private String prefix;
     private String surfix;
@@ -127,7 +132,8 @@ public class ProcessRequest extends HttpServlet {
         }
 
         try {
-            Object controller = ControllerFactory.getControllerInstance(method.getDeclaringClass(), controllerInstances);
+            ApplicationContext appContext = (ApplicationContext) getServletContext().getAttribute("MY_FRAMEWORK_CONTEXT");
+            Object controller = ControllerFactory.getControllerInstance(method.getDeclaringClass(), controllerInstances, appContext);
             Object obj = MethodExecutor.execute(method, controller, req, sessions);
 
             if (method.isAnnotationPresent(API.class)) {
