@@ -30,6 +30,8 @@ public class MethodExecutor {
             } else if (parameters.getType() == UploadFichier.class){
                 List<UploadFichier> liste = uploadFile.get(paramName);
                 args[i] = (liste != null && !liste.isEmpty()) ? liste.get(0) : null;
+            } else if (parameters.getType() == ApplicationContext.class) {
+                args[i] = req.getServletContext().getAttribute("MY_FRAMEWORK_CONTEXT");
             } else if (List.class.isAssignableFrom(parameters.getType())) {
                 args[i] = uploadFile.getOrDefault(paramName, new ArrayList<>());
             }else if (isSimpleType(parameters.getType())) {
@@ -53,6 +55,8 @@ public class MethodExecutor {
         if (type == String.class) return true;
         else if (type.isPrimitive()) return true;
         else if (Number.class.isAssignableFrom(type)) return true;
+        else if (type == java.time.LocalDate.class) return true;
+        else if (type == java.sql.Date.class) return true;
         else return type == Boolean.class;
     }
 
@@ -67,6 +71,8 @@ public class MethodExecutor {
         if (type == long.class || type == Long.class) return Long.parseLong(value);
         if (type == double.class || type == Double.class) return Double.parseDouble(value);
         if (type == boolean.class || type == Boolean.class) return Boolean.parseBoolean(value);
+        if (type == java.time.LocalDate.class) return java.time.LocalDate.parse(value);
+        if (type == java.sql.Date.class) return java.sql.Date.valueOf(value);
 
         throw new IllegalArgumentException("Type non supporté : " + type.getName());
     }

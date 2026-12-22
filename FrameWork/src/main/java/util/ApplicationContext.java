@@ -15,7 +15,7 @@ public class ApplicationContext {
         try {
             Class.forName("org.postgresql.Driver"); 
 
-            String url = "jdbc:postgresql://localhost:5432/ma_base";
+            String url = "jdbc:postgresql://localhost:5432/patient_extra";
             String user = "postgres";
             String password = "postgres";
             Connection connection = DriverManager.getConnection(url, user, password);
